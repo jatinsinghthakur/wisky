@@ -15,7 +15,7 @@ function App() {
   const inputField = useRef(null); // only here to focus dynamically over the text field when press keys anywhere on screen
 
   /* This block of refs is controlling the custom scrolling animation */
-  const content = useRef(null);
+  const chat_box = useRef(null);
   const currentY = useRef(0);
   const targetY = useRef(0);
 
@@ -75,15 +75,15 @@ function App() {
 
   async function getResponse(prompt) {
     setChat((prev) => {
-      prev = [...prev, { "role": "assistant", "content": <Loader pretext="Waiting" /> }];
+      prev = [...prev, { "role": "assistant", "content": "placeholder"}];
       return [...prev];
     })
     let res = await callAI(prompt);
+    requested.current = false;
     setChat((prev) => {
       prev[prev.length - 1] = { "role": "assistant", "content": res };
       return [...prev];
     })
-    requested.current = false;
   }
 
   function handleUserInput(e) {
@@ -134,7 +134,7 @@ function App() {
       const m = 20;
       const h = document.querySelector(".chat-box-wrapper").clientHeight;
       const e = 4000; // decides how fast will the thumb change its height more the value slower it changes.
-      const x = content.current.scrollHeight - h;
+      const x = chat_box.current.scrollHeight - h;
       const y = ((M - m) / (h - e)) * (x - h) + M;
 
       if (x <= 0) {
@@ -153,7 +153,7 @@ function App() {
     }
     function autoScroll() {
       // auto scrolls to get the new content into view
-      const maxScrollHeight = content.current.scrollHeight - document.querySelector(".chat-box-wrapper").clientHeight;
+      const maxScrollHeight = chat_box.current.scrollHeight - document.querySelector(".chat-box-wrapper").clientHeight;
       if (maxScrollHeight <= 0) { return; }
       targetY.current = maxScrollHeight;
       thumbY.current = document.querySelector(".scrollbar").clientHeight - thumb.current.clientHeight - 5;
@@ -174,7 +174,7 @@ function App() {
     function animateScroll() {
       currentY.current += (targetY.current - currentY.current) * 0.06;
       current_thumbY.current += (thumbY.current - current_thumbY.current) * 0.1;
-      content.current.style.transform = `translateY(${-currentY.current}px)`;
+      chat_box.current.style.transform = `translateY(${-currentY.current}px)`;
       thumb.current.style.transform = `translateY(${current_thumbY.current}px)`;
       requestAnimationFrame(animateScroll);
     }
@@ -190,7 +190,7 @@ function App() {
 
   function handleWheel(e) {
     e.preventDefault();
-    const maxScrollHeight = content.current.scrollHeight - document.querySelector(".chat-box-wrapper").clientHeight;
+    const maxScrollHeight = chat_box.current.scrollHeight - document.querySelector(".chat-box-wrapper").clientHeight;
     if (maxScrollHeight <= 0) {
       targetY.current = 0;
     }
@@ -244,8 +244,8 @@ function App() {
   const prevMousePos = useRef(null);
 
   function handleMouseMove(e) {
-    content.current.style.userSelect = 'none';
-    const maxScrollHeight = content.current.scrollHeight - document.querySelector(".chat-box-wrapper").clientHeight;
+    chat_box.current.style.userSelect = 'none';
+    const maxScrollHeight = chat_box.current.scrollHeight - document.querySelector(".chat-box-wrapper").clientHeight;
     let deltaY = e.clientY - prevMousePos.current;
     prevMousePos.current = e.clientY;
     if ((thumbY.current + deltaY) <= 0 || (thumbY.current + deltaY) >= (document.querySelector(".scrollbar").clientHeight - thumb.current.clientHeight - 5)) {
@@ -262,7 +262,7 @@ function App() {
   }
 
   function handleMouseUp(e) {
-    content.current.style.userSelect = 'auto';
+    chat_box.current.style.userSelect = 'auto';
     window.removeEventListener("mousemove", handleMouseMove);
     window.removeEventListener("mouseup", handleMouseUp);
   }
@@ -298,10 +298,10 @@ function App() {
           <div onMouseDown={handleMouseDown} ref={thumb} className="thumb"></div>
         </div>
 
-        <div className="chat-box" ref={content}>
+        <div className="chat-box" ref={chat_box}>
           {
             chat.map((value, index) => {
-              return <div key={index} className={`${value.role} chat_messages`}><p style={{whiteSpace:"pre-line"}}>{value.content}</p></div>
+              return <div key={index} className={`${value.role} chat_messages`}>{(value.content=="placeholder")?<Loader pretext="waiting"/>:<p style={{whiteSpace:"pre-line"}}>{value.content}</p>}</div>
             })
           }
         </div>
