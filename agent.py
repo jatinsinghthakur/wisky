@@ -1,6 +1,7 @@
 import ollama
 import json
 from tools import TOOLS,tools
+import sys
 
 SYSTEM_INIT_PROMPT = f"""You are "Wisky", an AI assistant. You MUST reply with strictly ONE raw JSON object. NEVER output markdown blocks (```), conversational text, or prefixes like "assistant".
 
@@ -74,6 +75,44 @@ SERVER_URL = "http://127.0.0.1:3001"
 messages = [
             {"role":"system","content":SYSTEM_INIT_PROMPT}
         ]
+
+args = sys.argv[1:]
+allowed_flags = ["think","model","help","h"]
+for arg in args:
+
+    if arg == "-h" or arg == "--h" or arg == "-help" or arg == "--help":
+        log = """
+        Wisky Provides Two Models with Two Modes or Operation.
+            - The two models include : 
+               1. granite4.2:3b (default_model)
+               2. qwen3:4b
+               
+            - The two modes of operation are :
+               1. without think mode (--think=False) (default_mode)
+               2. think mode (--think=True)
+               
+            Use Directions :
+            - give arguments in format '--think=false' or '--model=qwen3:4b'
+            - Example Launch : wisky --think=False --model=qwen3:4b
+            - if you don't provide the flags the default's will be considered.
+                         """
+        print(log)
+        sys.exit(0) # immediately exits the programm without throwing any error
+
+    elif arg == "--think=False" or arg == "--think=false":
+        THINK = False
+
+    elif arg == "--think=True" or arg == "--think=true":
+        THINK = True
+
+    elif arg == "--model=qwen3:4b":
+        MODEL = "qwen3:4b"
+
+    elif arg == "--model=granite4.2:3b":
+        MODEL = "granite4.2:3b"
+
+    else:
+        raise Exception("Some Error Occured While Giving flags/arguments when launching launching application.")
 
 
 def init_greet():
